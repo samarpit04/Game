@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Question Challenge</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 800px; background: var(--white); padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        
+        h1 { text-align: center; color: #333; }
+        
+        .scoreboard { display: flex; justify-content: space-around; margin-bottom: 30px; background: #eee; padding: 20px; border-radius: 10px; }
+        .score-box { text-align: center; }
+        .score-box h2 { margin: 0; font-size: 1.2rem; color: #666; }
+        .score { font-size: 2.5rem; font-weight: bold; color: var(--primary); }
+
+        .game-phase { border-top: 2px solid #eee; pt: 20px; margin-top: 20px; }
+        .turn-indicator { text-align: center; font-weight: bold; font-size: 1.2rem; margin-bottom: 20px; padding: 10px; border-radius: 5px; }
+        .team-1-turn { background: #d1ecf1; color: #0c5460; }
+        .team-2-turn { background: #fff3cd; color: #856404; }
+
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 5px; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #357abd; }
+
+        .history { margin-top: 30px; }
+        .history-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚔️ Team Challenge ⚔️</h1>
+
+    <div class="scoreboard">
+        <div class="score-box">
+            <h2>Team Alpha</h2>
+            <div id="score1" class="score">0</div>
+        </div>
+        <div class="score-box">
+            <h2>Team Beta</h2>
+            <div id="score2" class="score">0</div>
+        </div>
+    </div>
+
+    <div id="turnBox" class="turn-indicator team-1-turn">
+        Current Turn: <span id="currentTeamName">Team Alpha</span>
+    </div>
+
+    <div id="phaseAsk">
+        <h3>Step 1: Ask your Question</h3>
+        <input type="text" id="questionInput" placeholder="Type your question here...">
+        <button onclick="submitQuestion()">Submit Question</button>
+    </div>
+
+    <div id="phaseMark" class="hidden">
+        <h3>Step 2: Score the Answer</h3>
+        <p id="displayQuestion" style="font-style: italic; color: #555;"></p>
+        <label for="marks">Award Marks (1-10):</label>
+        <select id="marksInput">
+            <option value="1">1 Point</option>
+            <option value="2">2 Points</option>
+            <option value="3">3 Points</option>
+            <option value="4">4 Points</option>
+            <option value="5">5 Points</option>
+            <option value="6">6 Points</option>
+            <option value="7">7 Points</option>
+            <option value="8">8 Points</option>
+            <option value="9">9 Points</option>
+            <option value="10">10 Points</option>
+        </select>
+        <button onclick="submitMarks()" style="background: var(--secondary);">Confirm Marks</button>
+    </div>
+
+    <div class="history">
+        <h3>Question Log</h3>
+        <div id="historyLog"></div>
+    </div>
+</div>
+
+<script>
+    let scores = [0, 0];
+    let currentTurn = 0; // 0 for Team Alpha, 1 for Team Beta
+    let lastQuestion = "";
+
+    const turnBox = document.getElementById('turnBox');
+    const teamNameSpan = document.getElementById('currentTeamName');
+    const phaseAsk = document.getElementById('phaseAsk');
+    const phaseMark = document.getElementById('phaseMark');
+    const historyLog = document.getElementById('historyLog');
+
+    function submitQuestion() {
+        const q = document.getElementById('questionInput').value;
+        if (!q) return alert("Please enter a question!");
+        
+        lastQuestion = q;
+        document.getElementById('displayQuestion').innerText = "Question: " + q;
+        
+        // Hide asking, show marking
+        phaseAsk.classList.add('hidden');
+        phaseMark.classList.remove('hidden');
+        
+        // Change turn indicator to show who is answering/being marked
+        const opponent = currentTurn === 0 ? "Team Beta" : "Team Alpha";
+        turnBox.innerText = opponent + " is answering...";
+    }
+
+    function submitMarks() {
+        const marks = parseInt(document.getElementById('marksInput').value);
+        const scoringTeam = currentTurn === 0 ? 1 : 0; // The team that answered gets the marks
+        
+        scores[scoringTeam] += marks;
+        updateScoreboard();
+
+        // Log history
+        const logEntry = document.createElement('div');
+        logEntry.className = 'history-item';
+        logEntry.innerHTML = `<strong>${currentTurn === 0 ? 'Alpha' : 'Beta'} asked:</strong> ${lastQuestion} <br> 
+                              <small>Score awarded to opponent: +${marks}</small>`;
+        historyLog.prepend(logEntry);
+
+        // Reset for next turn
+        currentTurn = currentTurn === 0 ? 1 : 0;
+        resetUI();
+    }
+
+    function updateScoreboard() {
+        document.getElementById('score1').innerText = scores[0];
+        document.getElementById('score2').innerText = scores[1];
+    }
+
+    function resetUI() {
+        phaseAsk.classList.remove('hidden');
+        phaseMark.classList.add('hidden');
+        document.getElementById('questionInput').value = "";
+        
+        const teamName = currentTurn === 0 ? "Team Alpha" : "Team Beta";
+        teamNameSpan.innerText = teamName;
+        turnBox.className = "turn-indicator " + (currentTurn === 0 ? "team-1-turn" : "team-2-turn");
+        turnBox.innerHTML = `Current Turn: <span id="currentTeamName">${teamName}</span>`;
+    }
+</script>
+
+</body>
+</html>
